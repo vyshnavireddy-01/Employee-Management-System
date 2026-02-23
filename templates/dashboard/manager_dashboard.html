@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<!-- ============================= -->
+<!-- HEADER -->
+<!-- ============================= -->
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Manager Dashboard</h2>
+        <p class="text-muted mb-0">View employees overview.</p>
+    </div>
+</div>
+
+<!-- ============================= -->
+<!-- EMPLOYEE TABLE -->
+<!-- ============================= -->
+<div class="card shadow-sm border-0 mb-5">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table align-middle table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Employee</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for emp in employees %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td class="fw-semibold">{{ emp.username }}</td>
+                        <td class="text-muted">{{ emp.email }}</td>
+                        <td>
+                            <span class="badge bg-primary">
+                                {{ emp.department if emp.department else "N/A" }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ============================= -->
+<!-- BAR GRAPH SECTION -->
+<!-- ============================= -->
+<div class="row mt-4">
+  <div class="col-md-8 mx-auto">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <h5 class="fw-bold mb-3 text-center">Employees by Department</h5>
+        <div style="height:250px;">
+          <canvas id="departmentBarChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= -->
+<!-- CHART SCRIPT -->
+<!-- ============================= -->
+
+<!-- If already added in base.html, remove this line -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const departmentData = JSON.parse('{{ department_counts | tojson if department_counts is defined else "{}" }}');
+
+    if (!departmentData || Object.keys(departmentData).length === 0) {
+        console.log("No department data available");
+        return;
+    }
+
+    const ctx = document.getElementById("departmentBarChart");
+
+    if (ctx && typeof Chart !== "undefined") {
+        new Chart(ctx, {
+            type: "bar",
+            data: {
+                labels: Object.keys(departmentData),
+                datasets: [{
+                    label: "Employees",
+                    data: Object.values(departmentData),
+                    backgroundColor: [
+                        "#2563eb",
+                        "#10b981",
+                        "#f59e0b",
+                        "#8b5cf6",
+                        "#ef4444",
+                        "#06b6d4",
+                        "#84cc16"
+                    ],
+                    borderRadius: 6,
+                    barThickness: 40
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1 }
+                    }
+                }
+            }
+        });
+    }
+
+});
+</script>{% endblock %}
+
+    

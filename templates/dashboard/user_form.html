@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card shadow-sm border-0">
+  <div class="card-body p-4">
+
+    <h4 class="fw-bold mb-1">
+      {% if mode == "edit" %} Edit User {% else %} Create User {% endif %}
+    </h4>
+
+    <p class="text-muted mb-4">
+      {% if mode == "edit" %}
+        Update user details (password optional).
+      {% else %}
+        Create a new account with role and department access.
+      {% endif %}
+    </p>
+
+    <form method="POST">
+      <div class="row g-3">
+
+        <!-- Username -->
+        <div class="col-md-6">
+          <label class="form-label">Username</label>
+          <input class="form-control"
+                 name="username"
+                 required
+                 value="{{ user.username if user else '' }}">
+        </div>
+
+        <!-- Email -->
+        <div class="col-md-6">
+          <label class="form-label">Email</label>
+          <input class="form-control"
+                 type="email"
+                 name="email"
+                 required
+                 value="{{ user.email if user else '' }}">
+        </div>
+
+        <!-- Role -->
+        <div class="col-md-6">
+          <label class="form-label">Role</label>
+          <select class="form-select" name="role" required>
+            {% set r = user.role if user else 'employee' %}
+            <option value="employee" {% if r=='employee' %}selected{% endif %}>Employee</option>
+            <option value="manager" {% if r=='manager' %}selected{% endif %}>Manager</option>
+            <option value="admin" {% if r=='admin' %}selected{% endif %}>Admin</option>
+          </select>
+        </div>
+
+        <!-- Department -->
+        <div class="col-md-6">
+          <label class="form-label">Department</label>
+          {% set d = user.department if user else '' %}
+          <select class="form-select" name="department" required>
+            <option value="">Select Department</option>
+            <option value="IT" {% if d=='IT' %}selected{% endif %}>IT</option>
+            <option value="HR" {% if d=='HR' %}selected{% endif %}>HR</option>
+            <option value="Finance" {% if d=='Finance' %}selected{% endif %}>Finance</option>
+            <option value="Development" {% if d=='Development' %}selected{% endif %}>Development</option>
+          </select>
+        </div>
+
+        <!-- Password -->
+        <div class="col-md-6">
+          <label class="form-label">
+            Password
+            {% if mode == "edit" %}
+              <span class="text-muted">(leave blank to keep same)</span>
+            {% endif %}
+          </label>
+
+          <input class="form-control"
+                 type="password"
+                 name="password"
+                 {% if mode != "edit" %}required{% endif %}>
+        </div>
+
+      </div>
+
+      <!-- Buttons -->
+      <div class="d-flex gap-2 mt-4">
+        <button class="btn btn-primary px-4">
+          {% if mode == "edit" %} Save Changes {% else %} Create User {% endif %}
+        </button>
+
+        <a class="btn btn-outline-secondary"
+           href="{{ url_for('dashboard.admin_dashboard') }}">
+          Cancel
+        </a>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+{% endblock %}
